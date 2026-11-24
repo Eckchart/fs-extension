@@ -1,5 +1,6 @@
 const express = require('express')
 const mongoose = require('mongoose')
+const path = require('path')
 const config = require('./utils/config')
 const logger = require('./utils/logger')
 const blogsRouter = require('./controllers/blogs')
@@ -22,6 +23,10 @@ mongoose
 
 app.use(express.json())
 
+app.get('/api/ping', (req, res) => {
+  res.json({ message: 'pong', time: new Date().toISOString() })
+})
+
 app.use(middleware.requestLogger)
 app.use(middleware.tokenExtractor)
 
@@ -31,6 +36,15 @@ app.use('/api/login', loginRouter)
 if (process.env.NODE_ENV === 'test') {
   const testRouter = require('./controllers/testing')
   app.use('/api/testing', testRouter)
+}
+
+// serve the built Vite frontend in production
+// IMPORTANT: ORDER MATTERS FOR THIS
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../client/dist')))
+  app.get('/*splat', (req, res) => {
+    res.sendFile(path.join(__dirname, '../client/dist/index.html'))
+  })
 }
 
 app.use(middleware.unknownEndpoint)
