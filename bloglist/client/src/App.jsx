@@ -8,6 +8,7 @@ import Blog from './components/Blog'
 import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
 import { Container, AppBar, Toolbar, Button, Box } from '@mui/material'
+import ErrorBoundary from './components/ErrorBoundary'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -43,7 +44,6 @@ const App = () => {
 
       window.localStorage.setItem('loggedInUser', JSON.stringify(userObj))
       setUser(userObj)
-      // blogService.setToken(userObj.token)
       setUsername('')
       setPassword('')
       changeNotificationState('Login successful', 'success')
@@ -64,7 +64,6 @@ const App = () => {
 
   const handleLogout = () => {
     window.localStorage.removeItem('loggedInUser')
-    // blogService.setToken(null)
     setUser(null)
     navigate('/')
   }
@@ -156,42 +155,43 @@ const App = () => {
         </Toolbar>
       </AppBar>
 
-      <Notification
-        message={notification.message}
-        type={notification.type}
-      />
+      <ErrorBoundary>
+        <Notification
+          message={notification.message}
+          type={notification.type}
+        />
 
-      <Routes>
-        <Route path="/" element={<BlogList blogs={blogs} />} />
+        <Routes>
+          <Route path="/" element={<BlogList blogs={blogs} />} />
 
-        <Route path="/login" element={
-          <LoginForm
-            newUsername={username}
-            newPassword={password}
-            onUsernameChange={handleUsernameChange}
-            onPasswordChange={handlePasswordChange}
-            onLoginSubmit={handleLogin}
-          />
-        } />
-
-        <Route path="/blogs/:id" element={
-          <Blog
-            blog={blog}
-            user={user}
-            onDeleteBlog={() => handleDeleteBlog(blog)}
-            updateBlog={updateBlog}
-          />
-        } />
-
-        {user &&
-          <Route path="/create" element={
-            <BlogForm addBlog={addBlog} />
+          <Route path="/login" element={
+            <LoginForm
+              newUsername={username}
+              newPassword={password}
+              onUsernameChange={handleUsernameChange}
+              onPasswordChange={handlePasswordChange}
+              onLoginSubmit={handleLogin}
+            />
           } />
-        }
-      </Routes>
+
+          <Route path="/blogs/:id" element={
+            <Blog
+              blog={blog}
+              user={user}
+              onDeleteBlog={() => handleDeleteBlog(blog)}
+              updateBlog={updateBlog}
+            />
+          } />
+
+          {user &&
+            <Route path="/create" element={
+              <BlogForm addBlog={addBlog} />
+            } />
+          }
+        </Routes>
+      </ErrorBoundary>
     </Container>
   )
 }
-
 
 export default App
