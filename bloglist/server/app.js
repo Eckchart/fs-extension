@@ -1,6 +1,7 @@
 const express = require('express')
 const mongoose = require('mongoose')
 const path = require('path')
+const helmet = require('helmet')
 const config = require('./utils/config')
 const logger = require('./utils/logger')
 const blogsRouter = require('./controllers/blogs')
@@ -21,6 +22,8 @@ mongoose
     logger.error('Error connecting to MongoDB:', error.message)
   })
 
+// should be the very first middleware we use
+app.use(helmet())
 app.use(express.json())
 
 app.get('/api/ping', (req, res) => {

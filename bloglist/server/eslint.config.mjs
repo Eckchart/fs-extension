@@ -1,9 +1,11 @@
 import globals from "globals";
 import js from '@eslint/js'
 import stylisticJs from '@stylistic/eslint-plugin'
+import pluginSecurity from 'eslint-plugin-security'
 
 export default [
   js.configs.recommended,
+  pluginSecurity.configs.recommended,
   {
     // '**/*.js' matches js files at any depth,
     // including nested directories.
