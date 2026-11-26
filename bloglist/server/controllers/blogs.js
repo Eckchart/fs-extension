@@ -37,7 +37,7 @@ blogsRouter.delete('/:id', async (req, res) => {
   if (blogToDelete.user.toString() !== user._id.toString()) {
     return res.status(401).json({ error: 'unauthorized operation' })
   }
-  
+
   user.blogs = user.blogs.filter(b => b._id.toString() !== blogToDelete._id.toString())
   await user.save()
   await blogToDelete.deleteOne()
@@ -51,7 +51,7 @@ blogsRouter.put('/:id', async (req, res) => {
   if (!blogToUpdate) {
     return res.status(404).json({ error: 'blog not found' })
   }
-  
+
   blogToUpdate.title  = newBlogValues.title
   blogToUpdate.author = newBlogValues.author
   blogToUpdate.url    = newBlogValues.url

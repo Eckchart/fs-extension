@@ -9,9 +9,10 @@ import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
 import { Container, AppBar, Toolbar, Button, Box } from '@mui/material'
 import ErrorBoundary from './components/ErrorBoundary'
+import NotFoundPage from './components/NotFoundPage'
 
 const App = () => {
-  const [blogs, setBlogs] = useState([])
+  const [blogs, setBlogs] = useState(null)
   const [user, setUser] = useState(() => {
     const userObjJson = window.localStorage.getItem('loggedInUser')
     return userObjJson ? JSON.parse(userObjJson) : null
@@ -26,6 +27,9 @@ const App = () => {
   const match = useMatch('/blogs/:id')
 
   useEffect(() => {
+    // if getAll() fails, `blogs` will remain `null`, so
+    // you may want to represent this error state separately
+    // at some point.
     blogService.getAll().then(blogs => setBlogs(blogs))
   }, [])
 
@@ -86,6 +90,9 @@ const App = () => {
       const updatedBlog = await blogService.update(blog)
       updatedBlog.user = blog.user
       const newBlogs = blogs.map(blog => blog.id === updatedBlog.id ? updatedBlog : blog)
+
+      // since we only update blogs by liking them, for now, it's kind of weird
+      // (and ANNOYING) to display a notification every single time we like a blog...
       // changeNotificationState('Blog updated successfully', 'success')
       setBlogs(newBlogs)
     } catch (error) {
@@ -114,7 +121,7 @@ const App = () => {
     }, 5 * 1000)
   }
 
-  const blog = match
+  const blog = match && blogs !== null
     ? blogs.find(blog => blog.id === match.params.id)
     : null
   const toolbarButtonStyle = {
@@ -162,7 +169,13 @@ const App = () => {
         />
 
         <Routes>
-          <Route path="/" element={<BlogList blogs={blogs} />} />
+          <Route path="*" element={<NotFoundPage />} />
+
+          <Route path="/" element={
+            blogs === null
+              ? null
+              : <BlogList blogs={blogs} />
+          } />
 
           <Route path="/login" element={
             <LoginForm
@@ -175,17 +188,27 @@ const App = () => {
           } />
 
           <Route path="/blogs/:id" element={
-            <Blog
-              blog={blog}
-              user={user}
-              onDeleteBlog={() => handleDeleteBlog(blog)}
-              updateBlog={updateBlog}
-            />
+            blogs === null
+              ? null
+              : blog
+                ?
+                <Blog
+                  blog={blog}
+                  user={user}
+                  onDeleteBlog={() => handleDeleteBlog(blog)}
+                  updateBlog={updateBlog}
+                />
+                :
+                <NotFoundPage />
           } />
 
           {user &&
             <Route path="/create" element={
-              <BlogForm addBlog={addBlog} />
+              // addBlog updates `blogs` so we should
+              // check if `blogs === null` here too
+              blogs === null
+                ? null
+                : <BlogForm addBlog={addBlog} />
             } />
           }
         </Routes>

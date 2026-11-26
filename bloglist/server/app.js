@@ -50,6 +50,7 @@ if (process.env.NODE_ENV === 'production') {
   })
 }
 
+// this only applies to routes starting with /api
 app.use(middleware.unknownEndpoint)
 app.use(middleware.errorHandler)
 
