@@ -1,33 +1,33 @@
-import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
-import userEvent from '@testing-library/user-event'
-import Blog from './Blog'
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import Blog from "./Blog";
 
-describe('<Blog />', () => {
-  let mockUpdateBlog = null
-  let mockOnDeleteBlog = null
-  let user1 = null
-  let user2 = null
-  let blogOfUser1 = null
-  let rerender = null
+describe("<Blog />", () => {
+  let mockUpdateBlog = null;
+  let mockOnDeleteBlog = null;
+  let user1 = null;
+  let user2 = null;
+  let blogOfUser1 = null;
+  let rerender = null;
 
   beforeEach(() => {
     user1 = {
-      username: 'test_username',
-      name: 'test_name'
-    }
+      username: "test_username",
+      name: "test_name",
+    };
     blogOfUser1 = {
-      title: 'test_title',
-      author: 'test_author',
-      url: 'test_url',
+      title: "test_title",
+      author: "test_author",
+      url: "test_url",
       likes: 69,
-      user: user1
-    }
-    mockUpdateBlog = vi.fn()
-    mockOnDeleteBlog = vi.fn()
-  })
+      user: user1,
+    };
+    mockUpdateBlog = vi.fn();
+    mockOnDeleteBlog = vi.fn();
+  });
 
-  describe('when not logged in', () => {
+  describe("when not logged in", () => {
     beforeEach(() => {
       render(
         <Blog
@@ -35,25 +35,25 @@ describe('<Blog />', () => {
           user={null}
           updateBlog={mockUpdateBlog}
           onDeleteBlog={mockOnDeleteBlog}
-        />
-      )
-    })
+        />,
+      );
+    });
 
-    test('renders the blog\'s information and number of likes; buttons are not rendered', async () => {
-      const user = userEvent.setup()
-      const viewDetailsButton = screen.queryByText('view')
-      await user.click(viewDetailsButton)
+    test("renders the blog's information and number of likes; buttons are not rendered", async () => {
+      const user = userEvent.setup();
+      const viewDetailsButton = screen.queryByText("view");
+      await user.click(viewDetailsButton);
 
-      expect(screen.queryByText('test_url')).toBeVisible()
-      expect(screen.queryByText('69')).toBeVisible()
-      expect(screen.queryByText('test_name')).toBeVisible()
+      expect(screen.queryByText("test_url")).toBeVisible();
+      expect(screen.queryByText("69")).toBeVisible();
+      expect(screen.queryByText("test_name")).toBeVisible();
 
-      expect(screen.queryByRole('button', { name: 'like' })).toBeNull()
-      expect(screen.queryByRole('button', { name: 'remove' })).toBeNull()
-    })
-  })
+      expect(screen.queryByRole("button", { name: "like" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "remove" })).toBeNull();
+    });
+  });
 
-  describe('when logged in', () => {
+  describe("when logged in", () => {
     beforeEach(() => {
       const result = render(
         <Blog
@@ -61,42 +61,42 @@ describe('<Blog />', () => {
           user={user1}
           updateBlog={mockUpdateBlog}
           onDeleteBlog={mockOnDeleteBlog}
-        />
-      )
-      rerender = result.rerender
-    })
+        />,
+      );
+      rerender = result.rerender;
+    });
 
-    test('The blog\'s creator is shown both the like and delete button', async () => {
-      const user = userEvent.setup()
-      const viewDetailsButton = screen.queryByText('view')
-      await user.click(viewDetailsButton)
+    test("The blog's creator is shown both the like and delete button", async () => {
+      const user = userEvent.setup();
+      const viewDetailsButton = screen.queryByText("view");
+      await user.click(viewDetailsButton);
 
-      expect(screen.queryByRole('button', { name: 'like' })).toBeVisible()
-      expect(screen.queryByRole('button', { name: 'remove' })).toBeVisible()
-    })
+      expect(screen.queryByRole("button", { name: "like" })).toBeVisible();
+      expect(screen.queryByRole("button", { name: "remove" })).toBeVisible();
+    });
 
-    test('Authenticated users who are not the blog\'s creator are shown only the like button', async () => {
+    test("Authenticated users who are not the blog's creator are shown only the like button", async () => {
       user2 = {
-        username: 'test_username2',
-        name: 'test_name2'
-      }
+        username: "test_username2",
+        name: "test_name2",
+      };
       rerender(
         <Blog
           blog={blogOfUser1}
           user={user2}
           updateBlog={mockUpdateBlog}
           onDeleteBlog={mockOnDeleteBlog}
-        />
-      )
+        />,
+      );
 
-      const user = userEvent.setup()
-      const viewDetailsButton = screen.queryByText('view')
-      await user.click(viewDetailsButton)
+      const user = userEvent.setup();
+      const viewDetailsButton = screen.queryByText("view");
+      await user.click(viewDetailsButton);
 
-      expect(screen.queryByRole('button', { name: 'like' })).toBeVisible()
-      expect(screen.queryByRole('button', { name: 'remove' })).toBeNull()
-    })
-  })
+      expect(screen.queryByRole("button", { name: "like" })).toBeVisible();
+      expect(screen.queryByRole("button", { name: "remove" })).toBeNull();
+    });
+  });
 
   // test('renders the blog\'s title and author, but NOT its url or likes by default', () => {
   //   const titleElem = screen.queryByText('test_title')
@@ -139,4 +139,4 @@ describe('<Blog />', () => {
 
   //   expect(mockUpdateBlog.mock.calls).toHaveLength(2)
   // })
-})
+});

@@ -1,32 +1,32 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { TextField, Button, Stack } from '@mui/material'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { TextField, Button, Stack } from "@mui/material";
 
 const BlogForm = ({ addBlog }) => {
   const [blog, setBlog] = useState({
-    title: '',
-    author: '',
-    url: ''
-  })
-  const navigate = useNavigate()
+    title: "",
+    author: "",
+    url: "",
+  });
+  const navigate = useNavigate();
 
   const handleBlogSubmit = async (e) => {
-    e.preventDefault()
-    await addBlog(blog)
+    e.preventDefault();
+    await addBlog(blog);
     setBlog({
-      title: '',
-      author: '',
-      url: ''
-    })
-    navigate('/')
-  }
+      title: "",
+      author: "",
+      url: "",
+    });
+    navigate("/");
+  };
 
   return (
     <div>
       <h2>create new</h2>
 
       <form onSubmit={handleBlogSubmit}>
-        <Stack spacing={2} sx={{ width: '400px', maxWidth: '100%' }}>
+        <Stack spacing={2} sx={{ width: "400px", maxWidth: "100%" }}>
           <TextField
             required
             type="text"
@@ -62,8 +62,7 @@ const BlogForm = ({ addBlog }) => {
         </div>
       </form>
     </div>
-  )
-}
+  );
+};
 
-
-export default BlogForm
+export default BlogForm;

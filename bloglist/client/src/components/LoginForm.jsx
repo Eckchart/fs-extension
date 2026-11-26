@@ -1,4 +1,4 @@
-import { TextField, Button } from '@mui/material'
+import { TextField, Button } from "@mui/material";
 
 const LoginForm = (props) => {
   return (
@@ -11,8 +11,7 @@ const LoginForm = (props) => {
           placeholder="Enter username"
           value={props.newUsername}
           onChange={props.onUsernameChange}
-        />
-        {' '}
+        />{" "}
         <TextField
           required
           type="password"
@@ -21,7 +20,6 @@ const LoginForm = (props) => {
           value={props.newPassword}
           onChange={props.onPasswordChange}
         />
-
         <div>
           <Button type="submit" variant="contained" style={{ marginTop: 10 }}>
             login
@@ -29,8 +27,7 @@ const LoginForm = (props) => {
         </div>
       </form>
     </div>
-  )
-}
+  );
+};
 
-
-export default LoginForm
+export default LoginForm;

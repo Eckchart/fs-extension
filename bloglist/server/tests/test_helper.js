@@ -1,5 +1,5 @@
-const Blog = require('../models/blog')
-const User = require('../models/user')
+const Blog = require("../models/blog");
+const User = require("../models/user");
 
 const initialBlogs = [
   {
@@ -7,40 +7,44 @@ const initialBlogs = [
     author: "author1",
     url: "url1",
     likes: 1,
-    user: null
+    user: null,
   },
   {
     title: "title2",
     author: "author2",
     url: "url2",
     likes: 2,
-    user: null
-  }
-]
+    user: null,
+  },
+];
 const initialUsers = [
   {
-    username: 'test_username1',
-    name: 'test_name1',
-    password: 'test_password2',
-    blogs: []
+    username: "test_username1",
+    name: "test_name1",
+    password: "test_password2",
+    blogs: [],
   },
   {
-    username: 'test_username2',
-    name: 'test_name2',
-    password: 'test_password2',
-    blogs: []
-  }
-]
+    username: "test_username2",
+    name: "test_name2",
+    password: "test_password2",
+    blogs: [],
+  },
+];
 
 const getAllBlogsInJson = async () => {
-  const blogs = await Blog.find({})
-  return blogs.map(blog => blog.toJSON())
-}
+  const blogs = await Blog.find({});
+  return blogs.map((blog) => blog.toJSON());
+};
 
 const getAllUsersInJson = async () => {
-  const users = await User.find({})
-  return users.map(user => user.toJSON())
-}
+  const users = await User.find({});
+  return users.map((user) => user.toJSON());
+};
 
-
-module.exports = { initialBlogs, initialUsers, getAllBlogsInJson, getAllUsersInJson }
+module.exports = {
+  initialBlogs,
+  initialUsers,
+  getAllBlogsInJson,
+  getAllUsersInJson,
+};
