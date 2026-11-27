@@ -10,6 +10,7 @@ import Notification from "./components/Notification";
 import { Container, AppBar, Toolbar, Button, Box } from "@mui/material";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFoundPage from "./components/NotFoundPage";
+import { useNotificationActions } from "./stores/notificationStore";
 
 const App = () => {
   const [blogs, setBlogs] = useState(null);
@@ -19,10 +20,8 @@ const App = () => {
   });
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [notification, setNotification] = useState({
-    message: null,
-    type: null,
-  });
+
+  const { setNotification } = useNotificationActions();
   const navigate = useNavigate();
   const match = useMatch("/blogs/:id");
 
@@ -50,11 +49,11 @@ const App = () => {
       setUser(userObj);
       setUsername("");
       setPassword("");
-      changeNotificationState("Login successful", "success");
+      setNotification("Login successful", "success");
       navigate("/");
     } catch (error) {
       console.error("ERROR when logging in:", error.message);
-      changeNotificationState(`${error.response.data.error}`, "error");
+      setNotification(`${error.response.data.error}`, "error");
     }
   };
 
@@ -76,7 +75,7 @@ const App = () => {
     try {
       const createdBlog = await blogService.create(blog);
       createdBlog.user = user; // very important line
-      changeNotificationState(
+      setNotification(
         `A new blog '${createdBlog.title}' by ` +
           `'${createdBlog.author}' has been added`,
         "success",
@@ -84,7 +83,7 @@ const App = () => {
       setBlogs(blogs.concat(createdBlog));
     } catch (error) {
       console.error("ERROR in blog creation:", error.message);
-      changeNotificationState(`${error.response.data.error}`, "error");
+      setNotification(`${error.response.data.error}`, "error");
     }
   };
 
@@ -98,11 +97,11 @@ const App = () => {
 
       // since we only update blogs by liking them, for now, it's kind of weird
       // (and ANNOYING) to display a notification every single time we like a blog...
-      // changeNotificationState('Blog updated successfully', 'success')
+      // setNotification('Blog updated successfully', 'success')
       setBlogs(newBlogs); // for 100% correctness, should use an updater function here
     } catch (error) {
       console.error("ERROR in blog update:", error.message);
-      changeNotificationState(`${error.response.data.error}`, "error");
+      setNotification(`${error.response.data.error}`, "error");
     }
   };
 
@@ -111,19 +110,12 @@ const App = () => {
       await blogService.destroy(blogToDelete.id);
       const newBlogs = blogs.filter((blog) => blog.id !== blogToDelete.id);
       setBlogs(newBlogs); // for 100% correctness, should use an updater function here
-      changeNotificationState("Blog deleted successfully", "success");
+      setNotification("Blog deleted successfully", "success");
       navigate("/");
     } catch (error) {
       console.error("ERROR in blog deletion:", error.message);
-      changeNotificationState(`${error.response.data.error}`, "error");
+      setNotification(`${error.response.data.error}`, "error");
     }
-  };
-
-  const changeNotificationState = (message, type) => {
-    setNotification({ message, type });
-    setTimeout(() => {
-      setNotification({ message: null, type: null });
-    }, 5 * 1000);
   };
 
   const blog =
@@ -173,6 +165,7 @@ const App = () => {
                 </Button>
               </>
             )}
+
             {!user && (
               <Button
                 color="inherit"
@@ -188,7 +181,7 @@ const App = () => {
       </AppBar>
 
       <ErrorBoundary>
-        <Notification message={notification.message} type={notification.type} />
+        <Notification />
 
         <Routes>
           <Route path="*" element={<NotFoundPage />} />
