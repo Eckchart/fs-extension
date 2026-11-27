@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Stack,
   Typography,
@@ -11,23 +12,40 @@ import {
   DialogContentText,
   DialogActions,
 } from "@mui/material";
+import { useBlogsActions } from "../stores/blogsStore";
+import { useNotificationActions } from "../stores/notificationStore";
 
 // if `user` is null, that means they are not logged in,
 // otherwise `user` represents the currently logged-in user.
-const Blog = ({ blog, user, updateBlog, onDeleteBlog }) => {
+const Blog = ({ blog, user }) => {
   const [openDialog, setOpenDialog] = useState(false);
+  const { deleteBlog, updateBlog } = useBlogsActions();
+  const { setNotification } = useNotificationActions();
+  const navigate = useNavigate();
+
   if (!blog) {
     return null;
   }
 
   const incrementLikes = async () => {
     const newBlogObj = { ...blog, likes: blog.likes + 1 };
-    await updateBlog(newBlogObj);
+    try {
+      await updateBlog(newBlogObj);
+    } catch (error) {
+      console.error("ERROR in blog update:", error.message);
+    }
   };
 
-  const handleDelete = () => {
-    onDeleteBlog();
-    setOpenDialog(false);
+  const handleDelete = async () => {
+    try {
+      await deleteBlog(blog);
+      setNotification("Blog deleted successfully", "success");
+      setOpenDialog(false);
+      navigate("/");
+    } catch (error) {
+      console.error("ERROR in blog deletion:", error.message);
+      setNotification(`${error.response.data.error}`, "error");
+    }
   };
 
   const hoverStyle = {
@@ -97,7 +115,11 @@ const Blog = ({ blog, user, updateBlog, onDeleteBlog }) => {
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={() => setOpenDialog(false)} sx={hoverStyle}>
+          <Button
+            autoFocus
+            onClick={() => setOpenDialog(false)}
+            sx={hoverStyle}
+          >
             cancel
           </Button>
           <Button color="error" variant="contained" onClick={handleDelete}>

@@ -1,24 +1,38 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { TextField, Button, Stack } from "@mui/material";
+import { useBlogsActions } from "../stores/blogsStore";
+import { useNotificationActions } from "../stores/notificationStore";
 
-const BlogForm = ({ addBlog }) => {
-  const [blog, setBlog] = useState({
+const BlogForm = () => {
+  const [blogAttributes, setBlogAttributes] = useState({
     title: "",
     author: "",
     url: "",
   });
+  const { addBlog } = useBlogsActions();
+  const { setNotification } = useNotificationActions();
   const navigate = useNavigate();
 
   const handleBlogSubmit = async (e) => {
     e.preventDefault();
-    await addBlog(blog);
-    setBlog({
-      title: "",
-      author: "",
-      url: "",
-    });
-    navigate("/");
+    try {
+      await addBlog(blogAttributes);
+      setNotification(
+        `A new blog '${blogAttributes.title}' by ` +
+          `'${blogAttributes.author}' has been added`,
+        "success",
+      );
+      setBlogAttributes({
+        title: "",
+        author: "",
+        url: "",
+      });
+      navigate("/");
+    } catch (error) {
+      console.error("ERROR in blog creation:", error.message);
+      setNotification(`${error.response.data.error}`, "error");
+    }
   };
 
   return (
@@ -32,8 +46,10 @@ const BlogForm = ({ addBlog }) => {
             type="text"
             label="title"
             placeholder="Enter title"
-            value={blog.title}
-            onChange={(e) => setBlog({ ...blog, title: e.target.value })}
+            value={blogAttributes.title}
+            onChange={(e) =>
+              setBlogAttributes({ ...blogAttributes, title: e.target.value })
+            }
           />
 
           <TextField
@@ -41,8 +57,10 @@ const BlogForm = ({ addBlog }) => {
             type="text"
             label="author"
             placeholder="Enter author"
-            value={blog.author}
-            onChange={(e) => setBlog({ ...blog, author: e.target.value })}
+            value={blogAttributes.author}
+            onChange={(e) =>
+              setBlogAttributes({ ...blogAttributes, author: e.target.value })
+            }
           />
 
           <TextField
@@ -50,8 +68,10 @@ const BlogForm = ({ addBlog }) => {
             type="text"
             label="url"
             placeholder="Enter url"
-            value={blog.url}
-            onChange={(e) => setBlog({ ...blog, url: e.target.value })}
+            value={blogAttributes.url}
+            onChange={(e) =>
+              setBlogAttributes({ ...blogAttributes, url: e.target.value })
+            }
           />
         </Stack>
 

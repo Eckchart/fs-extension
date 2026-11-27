@@ -11,26 +11,27 @@ import { Container, AppBar, Toolbar, Button, Box } from "@mui/material";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFoundPage from "./components/NotFoundPage";
 import { useNotificationActions } from "./stores/notificationStore";
+import { useBlogs, useBlogsActions } from "./stores/blogsStore";
 
 const App = () => {
-  const [blogs, setBlogs] = useState(null);
   const [user, setUser] = useState(() => {
     const userObjJson = window.localStorage.getItem("loggedInUser");
     return userObjJson ? JSON.parse(userObjJson) : null;
   });
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-
+  const blogs = useBlogs();
+  const { initialize } = useBlogsActions();
   const { setNotification } = useNotificationActions();
   const navigate = useNavigate();
   const match = useMatch("/blogs/:id");
 
   useEffect(() => {
-    // if getAll() fails, `blogs` will remain `null`, so
+    // if initialize() fails, `blogs` will remain `null`, so
     // you may want to represent this error state separately
     // at some point.
-    blogService.getAll().then((blogs) => setBlogs(blogs));
-  }, []);
+    initialize();
+  }, [initialize]);
 
   useEffect(() => {
     blogService.setToken(user?.token || null);
@@ -71,52 +72,49 @@ const App = () => {
     navigate("/");
   };
 
-  const addBlog = async (blog) => {
-    try {
-      const createdBlog = await blogService.create(blog);
-      createdBlog.user = user; // very important line
-      setNotification(
-        `A new blog '${createdBlog.title}' by ` +
-          `'${createdBlog.author}' has been added`,
-        "success",
-      );
-      setBlogs(blogs.concat(createdBlog));
-    } catch (error) {
-      console.error("ERROR in blog creation:", error.message);
-      setNotification(`${error.response.data.error}`, "error");
-    }
-  };
+  // const createBlog = async (blog) => {
+  //   try {
+  //     await addBlog(blog);
+  //     // TODO FIX
+  //     // TODO STILLLLLLLLLLL need to fix!
+  //     // createdBlog.user = user; // very important line
+  //   } catch (error) {
+  //
+  //     setNotification(`${error.response.data.error}`, "error");
+  //   }
+  // };
 
-  const updateBlog = async (blog) => {
-    try {
-      const updatedBlog = await blogService.update(blog);
-      updatedBlog.user = blog.user;
-      const newBlogs = blogs.map((blog) =>
-        blog.id === updatedBlog.id ? updatedBlog : blog,
-      );
+  // const updateBlog = async (blog) => {
+  //   try {
+  //     const updatedBlog = await blogService.update(blog);
+  //     //     // TODO FIX
+  //     //     // TODO STILLLLLLLLLLL need to fix!
+  //     updatedBlog.user = blog.user;
+  //     const newBlogs = blogs.map((blog) =>
+  //       blog.id === updatedBlog.id ? updatedBlog : blog,
+  //     );
 
-      // since we only update blogs by liking them, for now, it's kind of weird
-      // (and ANNOYING) to display a notification every single time we like a blog...
-      // setNotification('Blog updated successfully', 'success')
-      setBlogs(newBlogs); // for 100% correctness, should use an updater function here
-    } catch (error) {
-      console.error("ERROR in blog update:", error.message);
-      setNotification(`${error.response.data.error}`, "error");
-    }
-  };
+  //     // since we only update blogs by liking them, for now, it's kind of weird
+  //     // (and ANNOYING) to display a notification every single time we like a blog...
+  //     // setNotification('Blog updated successfully', 'success')
+  //     setBlogs(newBlogs); // for 100% correctness, should use an updater function here
+  //   } catch (error) {
+  //
+  //
+  //   }
+  // };
 
-  const handleDeleteBlog = async (blogToDelete) => {
-    try {
-      await blogService.destroy(blogToDelete.id);
-      const newBlogs = blogs.filter((blog) => blog.id !== blogToDelete.id);
-      setBlogs(newBlogs); // for 100% correctness, should use an updater function here
-      setNotification("Blog deleted successfully", "success");
-      navigate("/");
-    } catch (error) {
-      console.error("ERROR in blog deletion:", error.message);
-      setNotification(`${error.response.data.error}`, "error");
-    }
-  };
+  // const handleDeleteBlog = async (blogToDelete) => {
+  //   try {
+  //     await blogService.destroy(blogToDelete.id);
+  //     const newBlogs = blogs.filter((blog) => blog.id !== blogToDelete.id);
+  //     setBlogs(newBlogs); // for 100% correctness, should use an updater function here
+  //     navigate("/");
+  //   } catch (error) {
+  //
+  //     setNotification(`${error.response.data.error}`, "error");
+  //   }
+  // };
 
   const blog =
     match && blogs !== null
@@ -208,12 +206,7 @@ const App = () => {
             path="/blogs/:id"
             element={
               blogs === null ? null : blog ? (
-                <Blog
-                  blog={blog}
-                  user={user}
-                  onDeleteBlog={() => handleDeleteBlog(blog)}
-                  updateBlog={updateBlog}
-                />
+                <Blog blog={blog} user={user} />
               ) : (
                 <NotFoundPage />
               )
@@ -226,7 +219,7 @@ const App = () => {
               element={
                 // addBlog updates `blogs` so we should
                 // check if `blogs === null` here too
-                blogs === null ? null : <BlogForm addBlog={addBlog} />
+                blogs === null ? null : <BlogForm />
               }
             />
           )}
