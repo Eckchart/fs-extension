@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+let notificationTimeout;
+
 const useNotificationStore = create((set) => ({
   notification: {
     message: null,
@@ -8,13 +10,15 @@ const useNotificationStore = create((set) => ({
 
   actions: {
     setNotification: (message, type) => {
-      set(() => ({
-        notification: { message, type },
-      }));
-      setTimeout(() => {
+      clearTimeout(notificationTimeout);
+
+      set(() => ({ notification: { message, type } }));
+
+      notificationTimeout = setTimeout(() => {
         set(() => ({
           notification: { message: null, type: null },
         }));
+        notificationTimeout = undefined;
       }, 5000);
     },
   },

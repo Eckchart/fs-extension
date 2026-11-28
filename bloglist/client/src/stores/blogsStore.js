@@ -12,7 +12,7 @@ const useBlogsStore = create((set) => ({
       return addedBlog;
     },
 
-    initialize: async () => {
+    initializeBlogs: async () => {
       const initBlogs = await blogService.getAll();
 
       set({ blogs: initBlogs });

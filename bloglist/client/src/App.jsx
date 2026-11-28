@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import blogService from "./services/blogs";
 import LoginForm from "./components/LoginForm";
-import loginService from "./services/login";
 import { Routes, Route, Link, useNavigate, useMatch } from "react-router-dom";
 import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
@@ -10,19 +9,14 @@ import Notification from "./components/Notification";
 import { Container, AppBar, Toolbar, Button, Box } from "@mui/material";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFoundPage from "./components/NotFoundPage";
-import { useNotificationActions } from "./stores/notificationStore";
 import { useBlogs, useBlogsActions } from "./stores/blogsStore";
+import { useUser, useUserActions } from "./stores/userStore";
 
 const App = () => {
-  const [user, setUser] = useState(() => {
-    const userObjJson = window.localStorage.getItem("loggedInUser");
-    return userObjJson ? JSON.parse(userObjJson) : null;
-  });
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const blogs = useBlogs();
-  const { initialize } = useBlogsActions();
-  const { setNotification } = useNotificationActions();
+  const { initializeBlogs } = useBlogsActions();
+  const user = useUser();
+  const { logout } = useUserActions();
   const navigate = useNavigate();
   const match = useMatch("/blogs/:id");
 
@@ -30,8 +24,8 @@ const App = () => {
     // if initialize() fails, `blogs` will remain `null`, so
     // you may want to represent this error state separately
     // at some point.
-    initialize();
-  }, [initialize]);
+    initializeBlogs();
+  }, [initializeBlogs]);
 
   useEffect(() => {
     blogService.setToken(user?.token || null);
@@ -41,80 +35,10 @@ const App = () => {
     return null;
   }
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    try {
-      const userObj = await loginService.login({ username, password });
-
-      window.localStorage.setItem("loggedInUser", JSON.stringify(userObj));
-      setUser(userObj);
-      setUsername("");
-      setPassword("");
-      setNotification("Login successful", "success");
-      navigate("/");
-    } catch (error) {
-      console.error("ERROR when logging in:", error.message);
-      setNotification(`${error.response.data.error}`, "error");
-    }
-  };
-
-  const handleUsernameChange = (e) => {
-    setUsername(e.target.value);
-  };
-
-  const handlePasswordChange = (e) => {
-    setPassword(e.target.value);
-  };
-
   const handleLogout = () => {
-    window.localStorage.removeItem("loggedInUser");
-    setUser(null);
+    logout();
     navigate("/");
   };
-
-  // const createBlog = async (blog) => {
-  //   try {
-  //     await addBlog(blog);
-  //     // TODO FIX
-  //     // TODO STILLLLLLLLLLL need to fix!
-  //     // createdBlog.user = user; // very important line
-  //   } catch (error) {
-  //
-  //     setNotification(`${error.response.data.error}`, "error");
-  //   }
-  // };
-
-  // const updateBlog = async (blog) => {
-  //   try {
-  //     const updatedBlog = await blogService.update(blog);
-  //     //     // TODO FIX
-  //     //     // TODO STILLLLLLLLLLL need to fix!
-  //     updatedBlog.user = blog.user;
-  //     const newBlogs = blogs.map((blog) =>
-  //       blog.id === updatedBlog.id ? updatedBlog : blog,
-  //     );
-
-  //     // since we only update blogs by liking them, for now, it's kind of weird
-  //     // (and ANNOYING) to display a notification every single time we like a blog...
-  //     // setNotification('Blog updated successfully', 'success')
-  //     setBlogs(newBlogs); // for 100% correctness, should use an updater function here
-  //   } catch (error) {
-  //
-  //
-  //   }
-  // };
-
-  // const handleDeleteBlog = async (blogToDelete) => {
-  //   try {
-  //     await blogService.destroy(blogToDelete.id);
-  //     const newBlogs = blogs.filter((blog) => blog.id !== blogToDelete.id);
-  //     setBlogs(newBlogs); // for 100% correctness, should use an updater function here
-  //     navigate("/");
-  //   } catch (error) {
-  //
-  //     setNotification(`${error.response.data.error}`, "error");
-  //   }
-  // };
 
   const blog =
     match && blogs !== null
@@ -154,6 +78,7 @@ const App = () => {
                 >
                   new blog
                 </Button>
+
                 <Button
                   color="inherit"
                   onClick={handleLogout}
@@ -184,29 +109,15 @@ const App = () => {
         <Routes>
           <Route path="*" element={<NotFoundPage />} />
 
-          <Route
-            path="/"
-            element={blogs === null ? null : <BlogList blogs={blogs} />}
-          />
+          <Route path="/" element={blogs === null ? null : <BlogList />} />
 
-          <Route
-            path="/login"
-            element={
-              <LoginForm
-                newUsername={username}
-                newPassword={password}
-                onUsernameChange={handleUsernameChange}
-                onPasswordChange={handlePasswordChange}
-                onLoginSubmit={handleLogin}
-              />
-            }
-          />
+          <Route path="/login" element={<LoginForm />} />
 
           <Route
             path="/blogs/:id"
             element={
               blogs === null ? null : blog ? (
-                <Blog blog={blog} user={user} />
+                <Blog blog={blog} />
               ) : (
                 <NotFoundPage />
               )

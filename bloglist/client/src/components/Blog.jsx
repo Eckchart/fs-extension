@@ -14,18 +14,20 @@ import {
 } from "@mui/material";
 import { useBlogsActions } from "../stores/blogsStore";
 import { useNotificationActions } from "../stores/notificationStore";
+import { useUser } from "../stores/userStore";
 
-// if `user` is null, that means they are not logged in,
-// otherwise `user` represents the currently logged-in user.
-const Blog = ({ blog, user }) => {
+const Blog = ({ blog }) => {
   const [openDialog, setOpenDialog] = useState(false);
   const { deleteBlog, updateBlog } = useBlogsActions();
   const { setNotification } = useNotificationActions();
+
+  // if `user` is null, that means they are not logged in,
+  // otherwise `user` represents the currently logged-in user.
+  const user = useUser();
   const navigate = useNavigate();
 
-  if (!blog) {
-    return null;
-  }
+  // `blog` IS NEVER null BECAUSE OF HOW WE HANDLE
+  // RENDERING IN App.jsx.
 
   const incrementLikes = async () => {
     const newBlogObj = { ...blog, likes: blog.likes + 1 };
