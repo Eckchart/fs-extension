@@ -2,13 +2,13 @@ import { useState } from "react";
 import { TextField, Button } from "@mui/material";
 import { useNotificationActions } from "../stores/notificationStore";
 import { useNavigate } from "react-router-dom";
-import { useUserActions } from "../stores/userStore";
+import { useAuthActions } from "../stores/authStore";
 
 const LoginForm = () => {
   const [newUsername, setNewUsername] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const { setNotification } = useNotificationActions();
-  const { login } = useUserActions();
+  const { login } = useAuthActions();
   const navigate = useNavigate();
 
   const handleLoginSubmit = async (e) => {

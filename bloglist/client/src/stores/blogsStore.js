@@ -8,6 +8,7 @@ const useBlogsStore = create((set) => ({
     addBlog: async (blog) => {
       const addedBlog = await blogService.create(blog);
 
+      // if state.blogs is null, an error is thrown
       set((state) => ({ blogs: [...state.blogs, addedBlog] }));
       return addedBlog;
     },

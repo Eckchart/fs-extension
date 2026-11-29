@@ -6,32 +6,52 @@ import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
 import BlogForm from "./components/BlogForm";
 import Notification from "./components/Notification";
-import { Container, AppBar, Toolbar, Button, Box } from "@mui/material";
+import {
+  Typography,
+  Container,
+  AppBar,
+  Toolbar,
+  Button,
+  Box,
+} from "@mui/material";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFoundPage from "./components/NotFoundPage";
+import UserList from "./components/UserList";
+import User from "./components/User";
 import { useBlogs, useBlogsActions } from "./stores/blogsStore";
-import { useUser, useUserActions } from "./stores/userStore";
+import { useLoggedInUser, useAuthActions } from "./stores/authStore";
+import { useUsers, useUsersActions } from "./stores/usersStore";
 
 const App = () => {
   const blogs = useBlogs();
+  const users = useUsers();
   const { initializeBlogs } = useBlogsActions();
-  const user = useUser();
-  const { logout } = useUserActions();
+  const { initializeUsers } = useUsersActions();
+  const loggedInUser = useLoggedInUser();
+  const { logout } = useAuthActions();
   const navigate = useNavigate();
-  const match = useMatch("/blogs/:id");
+  const blogMatch = useMatch("/blogs/:id");
+  const userMatch = useMatch("/users/:id");
 
   useEffect(() => {
-    // if initialize() fails, `blogs` will remain `null`, so
+    // if initializeBlogs() fails, `blogs` will remain `null`, so
     // you may want to represent this error state separately
     // at some point.
     initializeBlogs();
   }, [initializeBlogs]);
 
   useEffect(() => {
-    blogService.setToken(user?.token || null);
-  }, [user]);
+    // if initializeUsers() fails, `users` will remain `null`, so
+    // you may want to represent this error state separately
+    // at some point.
+    initializeUsers();
+  }, [initializeUsers]);
 
-  if (!user && window.localStorage.getItem("loggedInUser")) {
+  useEffect(() => {
+    blogService.setToken(loggedInUser?.token || null);
+  }, [loggedInUser]);
+
+  if (!loggedInUser && window.localStorage.getItem("loggedInUser")) {
     return null;
   }
 
@@ -41,9 +61,15 @@ const App = () => {
   };
 
   const blog =
-    match && blogs !== null
-      ? blogs.find((blog) => blog.id === match.params.id)
+    blogMatch && blogs !== null
+      ? blogs.find((blog) => blog.id === blogMatch.params.id)
       : null;
+
+  const user =
+    userMatch && users !== null
+      ? users.find((user) => user.id === userMatch.params.id)
+      : null;
+
   const toolbarButtonStyle = {
     "&:hover": {
       // bgcolor = MUI shorthand for backgroundColor
@@ -55,7 +81,18 @@ const App = () => {
     <Container>
       <AppBar position="static">
         <Toolbar>
-          <h2>Blog App</h2>
+          <Typography
+            component={Link}
+            to="/"
+            variant="h5"
+            sx={{
+              color: "inherit",
+              fontWeight: "bold",
+              textDecoration: "none",
+            }}
+          >
+            Blog App
+          </Typography>
 
           {/* Box is like div */}
           <Box sx={{ ml: "auto" }}>
@@ -68,7 +105,16 @@ const App = () => {
               blogs
             </Button>
 
-            {user && (
+            <Button
+              color="inherit"
+              component={Link}
+              to="/users"
+              sx={toolbarButtonStyle}
+            >
+              users
+            </Button>
+
+            {loggedInUser && (
               <>
                 <Button
                   color="inherit"
@@ -89,7 +135,7 @@ const App = () => {
               </>
             )}
 
-            {!user && (
+            {!loggedInUser && (
               <Button
                 color="inherit"
                 component={Link}
@@ -109,9 +155,9 @@ const App = () => {
         <Routes>
           <Route path="*" element={<NotFoundPage />} />
 
-          <Route path="/" element={blogs === null ? null : <BlogList />} />
-
           <Route path="/login" element={<LoginForm />} />
+
+          <Route path="/" element={<BlogList />} />
 
           <Route
             path="/blogs/:id"
@@ -124,7 +170,20 @@ const App = () => {
             }
           />
 
-          {user && (
+          <Route path="/users" element={<UserList />} />
+
+          <Route
+            path="/users/:id"
+            element={
+              users === null ? null : user ? (
+                <User user={user} />
+              ) : (
+                <NotFoundPage />
+              )
+            }
+          />
+
+          {loggedInUser && (
             <Route
               path="/create"
               element={

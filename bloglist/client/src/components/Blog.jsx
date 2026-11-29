@@ -14,16 +14,15 @@ import {
 } from "@mui/material";
 import { useBlogsActions } from "../stores/blogsStore";
 import { useNotificationActions } from "../stores/notificationStore";
-import { useUser } from "../stores/userStore";
+import { useLoggedInUser } from "../stores/authStore";
 
 const Blog = ({ blog }) => {
   const [openDialog, setOpenDialog] = useState(false);
   const { deleteBlog, updateBlog } = useBlogsActions();
   const { setNotification } = useNotificationActions();
 
-  // if `user` is null, that means they are not logged in,
-  // otherwise `user` represents the currently logged-in user.
-  const user = useUser();
+  // if `loggedInUser` is null, that means they are not logged in.
+  const loggedInUser = useLoggedInUser();
   const navigate = useNavigate();
 
   // `blog` IS NEVER null BECAUSE OF HOW WE HANDLE
@@ -84,7 +83,7 @@ const Blog = ({ blog }) => {
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Typography sx={{ mr: 1 }}>{blog.likes} likes</Typography>
 
-          {user && (
+          {loggedInUser && (
             <Button
               variant="outlined"
               onClick={incrementLikes}
@@ -94,7 +93,7 @@ const Blog = ({ blog }) => {
             </Button>
           )}
 
-          {user && blog.user.username === user.username && (
+          {loggedInUser && blog.user.username === loggedInUser.username && (
             <Button
               variant="outlined"
               color="error"

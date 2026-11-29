@@ -1,18 +1,19 @@
 import { create } from "zustand";
 import loginService from "../services/login";
 
-const useUserStore = create((set) => {
+const useAuthStore = create((set) => {
   const userObjJson = window.localStorage.getItem("loggedInUser");
-  const user = userObjJson ? JSON.parse(userObjJson) : null;
+  const loggedInUser = userObjJson ? JSON.parse(userObjJson) : null;
 
   return {
-    user,
+    loggedInUser,
+
     actions: {
       login: async (username, password) => {
         const userObj = await loginService.login({ username, password });
         window.localStorage.setItem("loggedInUser", JSON.stringify(userObj));
 
-        set({ user: userObj });
+        set({ loggedInUser: userObj });
       },
 
       logout: () => {
@@ -23,8 +24,8 @@ const useUserStore = create((set) => {
   };
 });
 
-const useUser = () => useUserStore((state) => state.user);
+const useLoggedInUser = () => useAuthStore((state) => state.loggedInUser);
 
-const useUserActions = () => useUserStore((state) => state.actions);
+const useAuthActions = () => useAuthStore((state) => state.actions);
 
-export { useUser, useUserActions };
+export { useLoggedInUser, useAuthActions };

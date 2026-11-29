@@ -4,6 +4,10 @@ import { useBlogs } from "../stores/blogsStore";
 const BlogList = () => {
   const blogs = useBlogs();
 
+  if (blogs === null) {
+    return null;
+  }
+
   const blogsSortedByLikes = blogs.toSorted(
     (blog1, blog2) => blog2.likes - blog1.likes,
   );
