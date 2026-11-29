@@ -18,7 +18,7 @@ const useAuthStore = create((set) => {
 
       logout: () => {
         window.localStorage.removeItem("loggedInUser");
-        set({ user: null });
+        set({ loggedInUser: null });
       },
     },
   };
