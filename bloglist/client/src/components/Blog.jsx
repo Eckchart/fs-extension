@@ -15,6 +15,8 @@ import {
 import { useBlogsActions } from "../stores/blogsStore";
 import { useNotificationActions } from "../stores/notificationStore";
 import { useLoggedInUser } from "../stores/authStore";
+import CommentList from "./CommentList";
+import CommentForm from "./CommentForm";
 
 const Blog = ({ blog }) => {
   const [openDialog, setOpenDialog] = useState(false);
@@ -104,6 +106,16 @@ const Blog = ({ blog }) => {
             </Button>
           )}
         </Stack>
+
+        <Typography variant="h5">comments</Typography>
+
+        <CommentForm blogId={blog.id} />
+
+        {blog.comments.length === 0 ? (
+          <Typography variant="body1">No comments.</Typography>
+        ) : (
+          <CommentList comments={blog.comments} />
+        )}
       </Stack>
 
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>

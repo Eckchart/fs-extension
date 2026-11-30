@@ -21,6 +21,20 @@ const create = async (newBlogObj) => {
   return response.data;
 };
 
+const addComment = async (blogId, newCommentObj) => {
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+  const response = await axios.post(
+    `${baseUrl}/${blogId}/comments`,
+    newCommentObj,
+    config,
+  );
+  return response.data;
+};
+
 const update = async (updatedBlogObj) => {
   const config = {
     headers: {
@@ -45,4 +59,4 @@ const destroy = async (id) => {
   return response.data;
 };
 
-export default { getAll, setToken, create, update, destroy };
+export default { getAll, setToken, create, update, destroy, addComment };

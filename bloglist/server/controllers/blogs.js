@@ -1,8 +1,11 @@
 const blogsRouter = require("express").Router();
 const Blog = require("../models/blog");
+const Comment = require("../models/comment");
 
 blogsRouter.get("/", async (req, res) => {
-  const blogs = await Blog.find({}).populate("user", { username: 1, name: 1 });
+  const blogs = await Blog.find({})
+    .populate("user", { username: 1, name: 1 })
+    .populate("comments", { blog: 0 });
   res.json(blogs);
 });
 
@@ -12,14 +15,38 @@ blogsRouter.post("/", async (req, res) => {
   blog.user = user._id;
   const savedBlog = await blog.save();
 
-  user.blogs = user.blogs.concat(savedBlog._id);
-  await user.save();
-
   // Make the created blog have the same "shape" as in the GET
   // endpoint (i.e. populate its `user` path), instead of letting
   // `blog.user` be just an ID (makes sense!).
   await savedBlog.populate("user", { username: 1, name: 1 });
+
+  user.blogs = user.blogs.concat(savedBlog._id);
+  await user.save();
+
   res.status(201).json(savedBlog);
+});
+
+blogsRouter.post("/:id/comments", async (req, res) => {
+  const blogId = req.params.id;
+  const blogOfComment = await Blog.findById(blogId);
+  if (!blogOfComment) {
+    // the case where the id is invalid (i.e. malformed)
+    // is handled in our error handler middleware.
+    return res.status(404).json({ error: "blog not found" });
+  }
+
+  const comment = new Comment(req.body);
+  comment.blog = blogOfComment._id;
+  const savedComment = await comment.save();
+
+  // the first argument of populate() corresponds to the
+  // 'blog' path in the 'comment' model btw.
+  await savedComment.populate("blog", { comments: 0 });
+
+  blogOfComment.comments = blogOfComment.comments.concat(savedComment._id);
+  await blogOfComment.save();
+
+  res.status(201).json(savedComment);
 });
 
 blogsRouter.delete("/:id", async (req, res) => {
@@ -42,7 +69,7 @@ blogsRouter.delete("/:id", async (req, res) => {
   }
 
   user.blogs = user.blogs.filter(
-    (b) => b._id.toString() !== blogToDelete._id.toString(),
+    (blog) => blog._id.toString() !== blogToDelete._id.toString(),
   );
   await user.save();
   await blogToDelete.deleteOne();

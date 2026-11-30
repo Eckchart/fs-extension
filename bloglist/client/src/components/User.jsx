@@ -1,4 +1,11 @@
-import { Box, Typography, List, ListItem, ListItemText } from "@mui/material";
+import {
+  Box,
+  Typography,
+  List,
+  ListItem,
+  ListItemText,
+  Card,
+} from "@mui/material";
 
 const User = ({ user }) => (
   <Box>
@@ -13,10 +20,22 @@ const User = ({ user }) => (
     {user.blogs.length === 0 ? (
       <Typography variant="body1">No blogs added.</Typography>
     ) : (
-      <List>
+      <List sx={{ display: "grid" }}>
         {user.blogs.map((blog) => (
           <ListItem key={blog.id}>
-            <ListItemText>{blog.title}</ListItemText>
+            <Card
+              sx={{
+                width: "100%",
+                px: 1,
+                py: 1,
+                borderLeft: 10,
+                borderLeftColor: "primary.main",
+                bgcolor: "lightgrey",
+                borderRadius: 2,
+              }}
+            >
+              <ListItemText primary={blog.title} />
+            </Card>
           </ListItem>
         ))}
       </List>

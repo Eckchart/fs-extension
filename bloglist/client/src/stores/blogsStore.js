@@ -36,6 +36,20 @@ const useBlogsStore = create((set) => ({
         ),
       }));
     },
+
+    addCommentToBlog: async (blogToUpdateId, comment) => {
+      const addedComment = await blogService.addComment(
+        blogToUpdateId,
+        comment,
+      );
+      set((state) => ({
+        blogs: state.blogs.map((blog) =>
+          blog.id === blogToUpdateId
+            ? { ...blog, comments: [...blog.comments, addedComment] }
+            : blog,
+        ),
+      }));
+    },
   },
 }));
 
