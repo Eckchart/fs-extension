@@ -29,7 +29,7 @@ const CommentForm = ({ blogId }) => {
         <TextField
           required
           type="text"
-          label="content"
+          label="comment"
           placeholder="add a comment"
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}

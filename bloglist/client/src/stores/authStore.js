@@ -1,23 +1,21 @@
 import { create } from "zustand";
-import loginService from "../services/login";
+import persistentUser from "../services/persistentUser";
 
 const useAuthStore = create((set) => {
-  const userObjJson = window.localStorage.getItem("loggedInUser");
-  const loggedInUser = userObjJson ? JSON.parse(userObjJson) : null;
+  const loggedInUser = persistentUser.getUser();
 
   return {
     loggedInUser,
 
     actions: {
       login: async (username, password) => {
-        const userObj = await loginService.login({ username, password });
-        window.localStorage.setItem("loggedInUser", JSON.stringify(userObj));
+        const userObj = await persistentUser.saveUser({ username, password });
 
         set({ loggedInUser: userObj });
       },
 
       logout: () => {
-        window.localStorage.removeItem("loggedInUser");
+        persistentUser.removeUser();
         set({ loggedInUser: null });
       },
     },

@@ -51,10 +51,6 @@ const App = () => {
     blogService.setToken(loggedInUser?.token || null);
   }, [loggedInUser]);
 
-  if (!loggedInUser && window.localStorage.getItem("loggedInUser")) {
-    return null;
-  }
-
   const handleLogout = () => {
     logout();
     navigate("/");
